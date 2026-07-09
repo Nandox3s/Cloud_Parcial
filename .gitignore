@@ -1,0 +1,10 @@
+.env
+*.pem
+backups/
+logs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/
+*.dump

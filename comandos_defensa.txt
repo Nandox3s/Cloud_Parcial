@@ -1,0 +1,39 @@
+# Comandos para la defensa en vivo
+
+# 1. Entrar al proyecto
+cd bitacora_aws_sre_codigo
+
+# 2. Preparar variables
+cp .env.example .env
+nano .env
+
+# 3. Levantar servicios
+docker compose up -d --build
+
+# 4. Validar healthcheck
+docker compose ps
+curl http://localhost:8000/health
+curl http://localhost:8000/api/items
+
+# 5. Crear dato de prueba
+curl -X POST http://localhost:8000/api/items \
+  -H "Content-Type: application/json" \
+  -d '{"name":"dato-para-caos","description":"debe recuperarse"}'
+
+# 6. Crear backup
+bash scripts/backup.sh
+ls -lh backups/
+
+# 7. Simular falla de API
+docker compose stop api
+docker compose up -d api
+bash scripts/monitor.sh
+
+# 8. Simular docker compose down y persistencia
+docker compose down
+docker compose up -d
+curl http://localhost:8000/api/items
+
+# 9. Restaurar ultimo backup
+bash scripts/restore.sh backups/<ultimo_backup>.dump
+bash scripts/monitor.sh
